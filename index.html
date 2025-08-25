@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MaxoBux [Avd]</title>
+  <style>
+    :root{
+      --brand:#6a00cc;
+      --bg:#f3f4f6;
+      --card:#ffffff;
+      --text:#111827;
+      --muted:#6b7280;
+      --shadow:0 6px 18px rgba(0,0,0,.1);
+      --radius:16px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--text)}
+    .topbar{position:sticky;top:0;z-index:10;background:#fff}
+    .title{padding:20px;font-size:30px;font-weight:900;text-align:center}
+    .subbar{background:var(--brand);color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;font-size:18px}
+    .screen{padding:20px 16px 100px;text-align:center}
+    .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:14px auto;max-width:500px}
+    .card h3{margin:0 0 14px;font-size:20px}
+    .muted{color:var(--muted);font-size:16px}
+    .btn{display:inline-block;border:none;outline:0;background:var(--brand);color:#fff;padding:14px 18px;border-radius:12px;font-weight:700;cursor:pointer;font-size:16px}
+    .btn:disabled{opacity:.5;cursor:not-allowed}
+    input,select{width:100%;padding:14px;border:1px solid #e5e7eb;border-radius:12px;background:#fff;font-size:16px;margin-top:6px}
+    .nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e5e7eb;display:flex;justify-content:space-around;padding:8px 0;z-index:20}
+    .nav .item{flex:1;text-align:center;font-size:13px;color:#444;cursor:pointer;padding:6px 0}
+    .nav .item .ic{display:block;font-size:22px;margin-bottom:2px}
+    .nav .item.active{color:var(--brand);font-weight:700}
+    .adbox{min-height:180px;border:2px dashed #d1d5db;border-radius:14px;display:flex;align-items:center;justify-content:center}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+
+    /* Profile Custom */
+    .profile-pic{
+      width:100px;height:100px;
+      border-radius:50%;
+      object-fit:cover;
+      margin-bottom:12px;
+      box-shadow:0 4px 10px rgba(0,0,0,.2);
+    }
+    #pName{
+      font-size:22px;
+      font-weight:700;
+      margin-bottom:10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="title">MaxoBux [Avd]</div>
+    <div class="subbar">
+      <div class="name" id="headerName">MaxoBux</div>
+      <div class="profile" onclick="showTab('profile', this)">👤 Profile</div>
+    </div>
+  </div>
+
+  <!-- HOME -->
+  <main id="home" class="screen">
+    <section class="card">
+      <h3>Welcome 🎉</h3>
+      <div class="muted">Balance: <b id="balance">0.00</b> BDT</div>
+    </section>
+    <section class="card">
+      <div class="row" style="justify-content:center">
+        <h3>🎁 Daily Bonus</h3>
+      </div>
+      <small class="muted" id="bonusHint"></small><br><br>
+      <button class="btn" id="btnBonus" onclick="claimDaily()">Claim Bonus</button>
+    </section>
+  </main>
+
+  <!-- EARN -->
+  <main id="earn" class="screen" style="display:none">
+    <section class="card">
+      <h3>💰 Earn by Watching Ads</h3>
+      <div class="adbox" id="adContainer">
+        <div>
+          <div class="muted" style="margin-bottom:10px">Tap below to show Ad</div>
+          <button class="btn" onclick="showAd()">▶ Show Ad</button>
+        </div>
+      </div>
+      <div class="muted" style="margin-top:12px">প্রতি অ্যাড দেখলে 0.08 BDT ক্রেডিট হবে।</div>
+    </section>
+  </main>
+
+  <!-- REFER -->
+  <main id="refer" class="screen" style="display:none">
+    <section class="card">
+      <h3>👥 Refer & Earn</h3>
+      <div class="muted">Your Referral Link</div>
+      <div style="margin-top:10px" class="row">
+        <input id="refLink" value="https://example.com/?ref=guest" readonly />
+        <button class="btn" onclick="copyRef()">Copy</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- WITHDRAW -->
+  <main id="withdraw" class="screen" style="display:none">
+    <section class="card">
+      <h3>🏧 Withdraw</h3>
+      <div class="muted" style="margin-bottom:10px">Balance: <b id="wbalance">0.00</b> BDT</div>
+
+      <label class="muted">Amount</label>
+      <input type="number" id="wdAmount" placeholder="e.g. 50" min="1" />
+
+      <div class="grid2">
+        <div>
+          <label class="muted">Method</label>
+          <select id="wdMethod">
+            <option value="">--Select--</option>
+            <option>bKash</option>
+            <option>Nagad</option>
+            <option>Rocket</option>
+          </select>
+        </div>
+        <div>
+          <label class="muted">Mobile Number</label>
+          <input type="tel" id="wdMobile" placeholder="01XXXXXXXXX" />
+        </div>
+      </div>
+
+      <button class="btn" style="margin-top:14px" onclick="submitWithdraw()">Submit</button>
+    </section>
+  </main>
+
+  <!-- PROFILE -->
+  <main id="profile" class="screen" style="display:none">
+    <section class="card">
+      <h3>👤 Profile</h3>
+      <img src="https://via.placeholder.com/100" id="pPic" class="profile-pic" alt="Profile">
+      <div id="pName">Guest</div>
+      <div class="muted" id="pId">User ID: -</div>
+      <div class="muted">Joined: <span id="pJoin"></span></div>
+      <div class="muted">Admin: <a href="https://t.me/MDmujahidkhan12" target="_blank">@MDmujahidkhan12</a></div>
+    </section>
+  </main>
+
+  <!-- Bottom Nav -->
+  <nav class="nav">
+    <div class="item active" onclick="showTab('home', this)"><span class="ic">🏠</span>Home</div>
+    <div class="item" onclick="showTab('earn', this)"><span class="ic">💰</span>Earn</div>
+    <div class="item" onclick="showTab('refer', this)"><span class="ic">👥</span>Refer</div>
+    <div class="item" onclick="showTab('withdraw', this)"><span class="ic">🏧</span>Withdraw</div>
+    <div class="item" onclick="showTab('profile', this)"><span class="ic">👤</span>Profile</div>
+  </nav>
+
+  <!-- New ADS SDK -->
+  <script src='//libtl.com/sdk.js' data-zone='9770518' data-sdk='show_9770518'></script>
+
+  <script>
+    const BOT_TOKEN = "8248498549:AAH2J0IGgmE28DfMLE151W8fPDZAwpy7h0A";
+    const ADMIN_ID  = "7442091851";
+
+    const LS = {BAL:'miniapp_balance',LAST:'miniapp_last_daily',JOIN:'miniapp_join',REF:'miniapp_ref'};
+    let balance = parseFloat(localStorage.getItem(LS.BAL) || '0');
+    const joinDate = localStorage.getItem(LS.JOIN) || (localStorage.setItem(LS.JOIN,new Date().toISOString()), new Date().toISOString());
+
+    function fmt(n){return (Math.round(n*100)/100).toFixed(2);}
+    function updateBalances(){
+      document.getElementById('balance').innerText=fmt(balance);
+      document.getElementById('wbalance').innerText=fmt(balance);
+      localStorage.setItem(LS.BAL,balance.toString());
+    }
+    function showTab(id,el){
+      document.querySelectorAll('main.screen').forEach(m=>m.style.display='none');
+      document.getElementById(id).style.display='block';
+      document.querySelectorAll('.nav .item').forEach(i=>i.classList.remove('active'));
+      if(el) el.classList.add('active');
+      updateBalances();
+      setBonusHint();
+    }
+
+    /* Daily Bonus */
+    function setBonusHint(){
+      const last=localStorage.getItem(LS.LAST);
+      const hint=document.getElementById('bonusHint');
+      const btn=document.getElementById('btnBonus');
+      if(!last){hint.textContent='Available';btn.disabled=false;return;}
+      const canClaim=(new Date()-new Date(last))>=24*60*60*1000;
+      hint.textContent=canClaim?'Available':'Wait 24h';
+      btn.disabled=!canClaim;
+    }
+    function claimDaily(){
+      const last=localStorage.getItem(LS.LAST);
+      if(last && (new Date()-new Date(last))<24*60*60*1000){alert('❌ Already claimed today');return;}
+      balance+=5;
+      localStorage.setItem(LS.LAST,new Date().toISOString());
+      updateBalances();setBonusHint();
+      alert('🎉 You got 5.00 BDT bonus!');
+    }
+
+    /* Ads */
+    function showAd(){
+      try{if(typeof window.show_9770518==='function'){window.show_9770518();}}catch(e){}
+      setTimeout(()=>{
+        balance+=0.08;
+        updateBalances();
+        alert('✅ Ad watched. +0.08 BDT');
+      },7000);
+    }
+
+    /* Copy referral (fixed) */
+    function copyRef(){
+      const input=document.getElementById('refLink');
+      input.select();
+      input.setSelectionRange(0,99999); 
+      try{
+        document.execCommand('copy');
+        alert('✔ Copied');
+      }catch(e){
+        navigator.clipboard.writeText(input.value).then(()=>alert('✔ Copied (New API)'));
+      }
+    }
+
+    /* Withdraw */
+    function submitWithdraw(){
+      const amount=parseFloat(document.getElementById('wdAmount').value||'0');
+      const method=document.getElementById('wdMethod').value;
+      const mobile=document.getElementById('wdMobile').value.trim();
+      if(amount<20){alert('❌ Minimum 20 BDT');return;}
+      if(!method){alert('❌ Select method');return;}
+      if(!/^01\d{9}$/.test(mobile)){alert('❌ Invalid number');return;}
+      if(amount>balance){alert('❌ Not enough balance');return;}
+      balance-=amount;updateBalances();
+      document.getElementById('wdAmount').value='';
+      document.getElementById('wdMethod').value='';
+      document.getElementById('wdMobile').value='';
+      alert('💵 '+amount.toFixed(2)+' BDT '+method+' will be sent to '+mobile);
+      
+      const msg=`📥 New Withdraw Request\nAmount: ${amount} BDT\nMethod: ${method}\nMobile: ${mobile}`;
+      fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage?chat_id=${ADMIN_ID}&text=${encodeURIComponent(msg)}`);
+    }
+
+    (function initProfile(){
+      const j=new Date(joinDate);
+      document.getElementById('pJoin').innerText=j.toLocaleDateString();
+      // Example: Later replace with Telegram WebApp init data
+      document.getElementById('pPic').src="https://t.me/i/userpic/320/sample.jpg";
+      document.getElementById('pName').innerText="Demo User";
+      document.getElementById('pId').innerText="User ID: 12345";
+    })();
+    updateBalances();setBonusHint();
+  </script>
+</body>
+</html>
